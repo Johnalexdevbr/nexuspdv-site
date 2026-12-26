@@ -98,6 +98,12 @@ footer{background:#0f0424;color:#c9bbe8;padding:54px 0}footer .w{display:flex;fl
 .seg{padding:56px 0 68px}.seg h2{margin-bottom:32px}.cards{gap:14px}.card,.card:nth-child(-n+2),.card:last-child{grid-column:1/-1;height:480px;padding:28px 24px 24px;border-radius:28px}.card h3,.card:nth-child(-n+2) h3{font-size:34px}.card p{max-width:19em}.rec,.com,.duv,.fim{padding:76px 0}.eq{padding:76px 0 0}.eq img{border-radius:28px}.eq p{font-size:18px}.eq .bt{width:100%}.rec dt{font-size:25px}.rec dd{font-size:17px}.com ol{grid-template-columns:minmax(0,1fr);gap:34px;margin:40px 0 76px}.com li{display:grid;grid-template-columns:74px 1fr;column-gap:6px}.com li:before{grid-row:1/3;font-size:76px;margin:0}.par{margin-inline:-6px;padding:36px 26px 30px;min-height:520px;border-radius:28px}.par img{width:860px;right:-300px;bottom:40px}.par .bt{width:100%}summary{font-size:19px}form{padding:24px 18px;border-radius:26px}footer .w{display:grid}footer p{margin:0}
 .fixo{display:flex;align-items:center;justify-content:center;gap:10px;position:fixed;z-index:9;inset:auto 0 0;background:var(--roxo);color:#fff;font-weight:600;text-decoration:none;min-height:62px;padding-bottom:env(safe-area-inset-bottom)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+.sh{background:var(--noite);color:#fff;padding:64px 0 110px}.sh .w{display:grid;grid-template-columns:1.15fr 1fr;gap:70px;align-items:center}.sh h1{font-size:clamp(38px,5.2vw,68px)}.sh h1 span{background:linear-gradient(90deg,#c4a7ff,#f59be8);-webkit-background-clip:text;background-clip:text}.sh p{font-size:20px;color:#dcd0f5;max-width:27em;margin:24px 0 34px}.sh .acoes{justify-content:flex-start}.sh img{width:100%;height:auto;aspect-ratio:1/1.1;object-fit:cover;border-radius:36px}
+.si{padding:110px 0}.si dl{display:grid;grid-template-columns:repeat(3,1fr);gap:52px 48px;margin-top:60px}.si dl div{border-top:2px solid var(--roxo);padding-top:20px}.si dt{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2}.si dd{color:var(--tx);margin-top:8px}
+.ou{background:#0f0424;color:#c9bbe8;padding:44px 0 0;font-size:16px}.ou .w{display:flex;flex-wrap:wrap;gap:8px 26px}.ou a{color:#fff;padding:4px 0}
+.pv{padding:80px 0 110px}.pv .w{max-width:760px}.pv h1{font-size:clamp(36px,5vw,56px);margin-bottom:24px}.pv h2{font-size:27px;letter-spacing:-.03em;margin:44px 0 10px}.pv p,.pv li{color:#453a60}.pv p+p{margin-top:12px}.pv ul{margin:12px 0;padding-left:22px}.pv li{margin:8px 0}.pv a{color:var(--roxo)}form small a{color:var(--roxo)}
+@media(max-width:1000px){.sh .w{grid-template-columns:minmax(0,1fr);gap:44px}.si dl{grid-template-columns:1fr 1fr}.sh img{aspect-ratio:1.3}}
+@media(max-width:700px){.sh{padding:38px 0 64px}.sh h1{font-size:10vw}.sh p{font-size:18px;margin:18px 0 26px}.sh img{aspect-ratio:1.05;border-radius:28px}.si{padding:72px 0}.si dl{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:38px}.pv{padding:48px 0 70px}}
   </style>
 </head>
 <body>
@@ -121,11 +127,11 @@ footer{background:#0f0424;color:#c9bbe8;padding:54px 0}footer .w{display:flex;fl
 <section class="seg" id="segmentos"><div class="w">
   <h2>Feito para a rotina <span>do seu negócio</span></h2>
   <div class="cards">
-    <a class="card" href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20NexusPDV%20para%20o%20meu%20restaurante."><img src="assets/restaurante.webp" alt="Salão de restaurante com mesas postas" width="960" height="907" loading="lazy"><h3>Restaurantes</h3><p>99Food, iFood, aiqfome e o seu delivery próprio na mesma tela, junto com mesas, comandas e cozinha.</p><b>Quero para o meu restaurante</b></a>
-    <a class="card " href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20NexusPDV%20para%20a%20minha%20loja."><img src="assets/loja.webp" alt="Loja de roupas com araras" width="960" height="992" loading="lazy"><h3>Lojas</h3><p>Vendeu, o estoque baixa na hora e avisa antes de faltar. Pix, cartão, dinheiro e fiado no mesmo caixa.</p><b>Quero para a minha loja</b></a>
-    <a class="card " href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20NexusPDV%20para%20a%20minha%20oficina."><img src="assets/oficina.webp" alt="Carro com o capô aberto no elevador da oficina" width="760" height="992" loading="lazy"><h3>Oficinas</h3><p>Ordem de serviço pela placa, com vistoria, peças e técnico.</p><b>Quero para a minha oficina</b></a>
-    <a class="card" href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20NexusPDV%20para%20a%20minha%20%C3%B3tica."><img src="assets/otica.webp" alt="Óculos na prateleira iluminada de uma ótica" width="760" height="992" loading="lazy"><h3>Óticas</h3><p>Receita com grau, pedido da lente e armação no mesmo cadastro.</p><b>Quero para a minha ótica</b></a>
-    <a class="card " href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20Fitnex%20para%20a%20minha%20academia."><img src="assets/academia.webp" alt="Fileira de halteres em uma academia" width="760" height="992" loading="lazy"><h3>Academias</h3><p>Com o Fitnex, a catraca libera pelo reconhecimento facial.</p><b>Quero para a minha academia</b></a>
+    <a class="card" href="restaurantes/"><img src="assets/restaurante.webp" alt="Salão de restaurante com mesas postas" width="960" height="907" loading="lazy"><h3>Restaurantes</h3><p>99Food, iFood, aiqfome e o seu delivery próprio na mesma tela, junto com mesas, comandas e cozinha.</p><b>Ver como funciona</b></a>
+    <a class="card" href="lojas/"><img src="assets/loja.webp" alt="Loja de roupas com araras" width="960" height="992" loading="lazy"><h3>Lojas</h3><p>Vendeu, o estoque baixa na hora e avisa antes de faltar. Pix, cartão, dinheiro e fiado no mesmo caixa.</p><b>Ver como funciona</b></a>
+    <a class="card" href="oficinas/"><img src="assets/oficina.webp" alt="Carro com o capô aberto no elevador da oficina" width="760" height="992" loading="lazy"><h3>Oficinas</h3><p>Ordem de serviço pela placa, com vistoria, peças e técnico.</p><b>Ver como funciona</b></a>
+    <a class="card" href="oticas/"><img src="assets/otica.webp" alt="Óculos na prateleira iluminada de uma ótica" width="760" height="992" loading="lazy"><h3>Óticas</h3><p>Receita com grau, pedido da lente e armação no mesmo cadastro.</p><b>Ver como funciona</b></a>
+    <a class="card" href="academias/"><img src="assets/academia.webp" alt="Fileira de halteres em uma academia" width="760" height="992" loading="lazy"><h3>Academias</h3><p>Com o Fitnex, a catraca libera pelo reconhecimento facial.</p><b>Ver como funciona</b></a>
   </div>
   <p class="mais">Também para padaria, pizzaria, farmácia, salão de beleza, pet shop, distribuidora e hortifruti. <a href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20sistema%20da%20Nexus.">Conte qual é o seu</a></p>
 </div></section>
@@ -174,14 +180,14 @@ footer{background:#0f0424;color:#c9bbe8;padding:54px 0}footer .w{display:flex;fl
     <label>Cidade e estado<input id="fc" maxlength="80"></label>
     <label>O que mais dá trabalho hoje?<textarea id="fm" rows="3" maxlength="400"></textarea></label>
     <button class="bt" type="submit"><svg><use href="#zap"/></svg>Continuar no WhatsApp</button>
-    <small>Usamos seus dados só para este contato.</small>
+    <small>Usamos seus dados só para este contato. <a href="privacidade/">Privacidade</a></small>
   </form>
 </div></section>
 </main>
 
 <footer><div class="w">
   <img src="assets/logo-nexus-branco.png" alt="Nexus Sistemas" width="440" height="143">
-  <nav aria-label="Rodapé"><a href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20sistema%20da%20Nexus.">WhatsApp</a><a href="https://instagram.com/nexussistemasbr">@nexussistemasbr</a><a href="mailto:comercial@nexussistemasbr.com.br">comercial@nexussistemasbr.com.br</a><a href="https://pdv.nexussistemasbr.com.br">Área do cliente</a></nav>
+  <nav aria-label="Rodapé"><a href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20sistema%20da%20Nexus.">WhatsApp</a><a href="https://instagram.com/nexussistemasbr">@nexussistemasbr</a><a href="mailto:comercial@nexussistemasbr.com.br">comercial@nexussistemasbr.com.br</a><a href="https://pdv.nexussistemasbr.com.br">Área do cliente</a><a href="privacidade/">Privacidade</a></nav>
   <p>© 2026 Nexus Sistemas. João Pessoa, Paraíba.</p>
 </div></footer>
 <a class="fixo" href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20sistema%20da%20Nexus."><svg><use href="#zap"/></svg>Falar no WhatsApp</a>
