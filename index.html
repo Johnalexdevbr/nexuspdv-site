@@ -196,6 +196,11 @@ footer{background:#0f0424;color:#c9bbe8;padding:54px 0}footer .w{display:flex;fl
 const ZAP='5583991742557',$=s=>document.querySelector(s),R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),conta=(n,p)=>{if(typeof gtag==='function')gtag('event',n,p)};
 // Conversões do Google: clique no WhatsApp e envio do formulário
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;conta('whatsapp_click',{event_category:'contato',event_label:a.href});conta('conversion',{send_to:'AW-18582503826/6q2HCM_k77odEJKD6pxF',value:1,currency:'BRL'})});
+// Leva para a demonstração o segmento da página e o número da campanha do anúncio (só o número, nada pessoal)
+{const g=new URLSearchParams(location.search);let c='';try{c=sessionStorage.getItem('camp')||''}catch{}
+  if(['gclid','gbraid','wbraid'].some(k=>g.has(k))||/cpc|ppc|paid/i.test(g.get('utm_medium')||'')){c='-a'+(g.get('utm_campaign')||'').replace(/\D/g,'').slice(0,20);try{sessionStorage.setItem('camp',c)}catch{}}
+  const [s,t]={restaurantes:['restaurante','food'],lojas:['loja','varejo'],oficinas:['oficina','oficina'],oticas:['otica','otica'],academias:['academia','academia']}[location.pathname.split('/').filter(Boolean)[0]]||['negocio',''];
+  document.querySelectorAll('a[href$="/demonstracao"]').forEach(a=>{a.href+='?'+new URLSearchParams({...(t&&{tipo:t}),ref:s+c})})}
 $('#form').addEventListener('submit',e=>{e.preventDefault();const v=i=>$(i).value.trim();let t=`Olá! Meu nome é ${v('#fn')} e quero conhecer o sistema da Nexus.\nMeu negócio: ${v('#fs')}`;if(v('#fc'))t+=`\nCidade: ${v('#fc')}`;if(v('#fm'))t+=`\nO que mais dá trabalho: ${v('#fm')}`;
   conta('generate_lead',{event_category:'formulario',event_label:v('#fs')});conta('conversion',{send_to:'AW-18582503826/E-syCMzk77odEJKD6pxF',value:1,currency:'BRL'});
   const u=`https://wa.me/${ZAP}?text=${encodeURIComponent(t)}`;if(!window.open(u,'_blank'))location.href=u});
