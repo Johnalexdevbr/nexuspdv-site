@@ -138,7 +138,7 @@ footer{background:#0f0424;color:#c9bbe8;padding:54px 0}footer .w{display:flex;fl
     <a class="card" href="oticas/"><img src="assets/otica.webp" alt="Óculos na prateleira iluminada de uma ótica" width="760" height="992" loading="lazy"><h3>Óticas</h3><p>Receita com grau, pedido da lente e armação no mesmo cadastro.</p><b>Ver como funciona</b></a>
     <a class="card" href="academias/"><img src="assets/academia.webp" alt="Fileira de halteres em uma academia" width="760" height="992" loading="lazy"><h3>Academias</h3><p>Com o Fitnex, a catraca libera pelo reconhecimento facial.</p><b>Ver como funciona</b></a>
   </div>
-  <p class="mais">Também para padaria, pizzaria, farmácia, salão de beleza, pet shop, distribuidora e hortifruti. <a href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20sistema%20da%20Nexus.">Conte qual é o seu</a></p>
+  <p class="mais">Também para <a href="padarias/">padaria</a>, <a href="pet-shops/">pet shop</a>, <a href="saloes/">salão e barbearia</a>, pizzaria, farmácia, distribuidora e hortifruti. <a href="https://wa.me/5583991742557?text=Ol%C3%A1%21%20Quero%20conhecer%20o%20sistema%20da%20Nexus.">Conte qual é o seu</a></p>
 </div></section>
 
 <section class="rec" id="recursos"><div class="w">
@@ -217,7 +217,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href*="wa.me"]
 // Leva para a demonstração o segmento da página e o número da campanha do anúncio (só o número, nada pessoal)
 {const g=new URLSearchParams(location.search);let c='';try{c=sessionStorage.getItem('camp')||''}catch{}
   if(['gclid','gbraid','wbraid'].some(k=>g.has(k))||/cpc|ppc|paid/i.test(g.get('utm_medium')||'')){c='-a'+(g.get('utm_campaign')||'').replace(/\D/g,'').slice(0,20);try{sessionStorage.setItem('camp',c)}catch{}}
-  const [s,t]={restaurantes:['restaurante','food'],lojas:['loja','varejo'],oficinas:['oficina','oficina'],oticas:['otica','otica'],academias:['academia','academia']}[location.pathname.split('/').filter(Boolean)[0]]||['negocio',''];
+  const [s,t]={restaurantes:['restaurante','food'],lojas:['loja','varejo'],oficinas:['oficina','oficina'],oticas:['otica','otica'],academias:['academia','academia'],padarias:['padaria','food'],'pet-shops':['petshop','varejo'],saloes:['salao','']}[location.pathname.split('/').filter(Boolean)[0]]||['negocio',''];
   document.querySelectorAll('a[href$="/demonstracao"]').forEach(a=>{a.href+='?'+new URLSearchParams({...(t&&{tipo:t}),ref:s+c})})}
 $('#form').addEventListener('submit',e=>{e.preventDefault();const v=i=>$(i).value.trim();let t=`Olá! Meu nome é ${v('#fn')} e quero conhecer o sistema da Nexus.\nMeu negócio: ${v('#fs')}`;if(v('#fc'))t+=`\nCidade: ${v('#fc')}`;if(v('#fm'))t+=`\nO que mais dá trabalho: ${v('#fm')}`;
   conta('generate_lead',{event_category:'formulario',event_label:v('#fs')});conta('conversion',{send_to:'AW-18582503826/E-syCMzk77odEJKD6pxF',value:1,currency:'BRL'});

@@ -145,7 +145,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href*="wa.me"]
 // Leva para a demonstração o segmento da página e o número da campanha do anúncio (só o número, nada pessoal)
 {const g=new URLSearchParams(location.search);let c='';try{c=sessionStorage.getItem('camp')||''}catch{}
   if(['gclid','gbraid','wbraid'].some(k=>g.has(k))||/cpc|ppc|paid/i.test(g.get('utm_medium')||'')){c='-a'+(g.get('utm_campaign')||'').replace(/\D/g,'').slice(0,20);try{sessionStorage.setItem('camp',c)}catch{}}
-  const [s,t]={restaurantes:['restaurante','food'],lojas:['loja','varejo'],oficinas:['oficina','oficina'],oticas:['otica','otica'],academias:['academia','academia']}[location.pathname.split('/').filter(Boolean)[0]]||['negocio',''];
+  const [s,t]={restaurantes:['restaurante','food'],lojas:['loja','varejo'],oficinas:['oficina','oficina'],oticas:['otica','otica'],academias:['academia','academia'],padarias:['padaria','food'],'pet-shops':['petshop','varejo'],saloes:['salao','']}[location.pathname.split('/').filter(Boolean)[0]]||['negocio',''];
   document.querySelectorAll('a[href$="/demonstracao"]').forEach(a=>{a.href+='?'+new URLSearchParams({...(t&&{tipo:t}),ref:s+c})})}
 </script>
 </body></html>
