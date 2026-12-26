@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Simulação do NexusPDV</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Inter;src:url(assets/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'DM Mono';src:url(assets/dm-mono.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:bi;src:url(assets/icones-pdv.woff2) format('woff2')}
+.bi:before{font:normal 400 1em/1 bi;display:inline-block;vertical-align:-.125em}.bi-basket3:before{content:"\f184"}.bi-check-circle-fill:before{content:"\f26a"}.bi-chevron-down:before{content:"\f282"}.bi-exclamation-triangle-fill:before{content:"\f33a"}.bi-file-earmark-pdf:before{content:"\f63e"}.bi-gear-fill:before{content:"\f3e2"}.bi-layers-fill:before{content:"\f459"}.bi-pencil:before{content:"\f4cb"}.bi-person-plus:before{content:"\f4dd"}.bi-printer:before{content:"\f501"}.bi-search:before{content:"\f52a"}.bi-trash:before{content:"\f5de"}.bi-x:before{content:"\f62a"}
+:root{--surface:#2e1065;--text-1:#f3eeff}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#fff}body{font:400 16px/1.5 Inter,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}button,input,select{font-family:inherit;margin:0;line-height:inherit}
+input::-webkit-inner-spin-button{-webkit-appearance:none}.me-1{margin-right:.25rem}.d-none{display:none!important}:focus-visible{outline:3px solid #d946c8;outline-offset:2px}
+#produtoDropdown {    display: none;    position: absolute;    top: calc(100% + 2px); left: 0; right: 0;    background: #fff;    border: 1px solid #dde1e7;    border-radius: 8px;    box-shadow: 0 8px 24px rgba(0,0,0,0.12);    z-index: 9999;    max-height: 360px;    overflow-y: auto;    overflow-x: hidden;}#produtoDropdown.aberto { display: block; }#produtoDropdown::-webkit-scrollbar { width: 4px; }#produtoDropdown::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+#stagingDesc{min-width:0}#guia{flex:none;background:#1a0b3d;color:#fff;display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 18px;font-weight:600;font-size:16px;line-height:1.3}#guia b{color:#f0a6ea;font-weight:600}#guia span{flex:1}#guia button{background:#ffffff1f;color:#fff;border:0;border-radius:9px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}#toda{display:none}
+#vista{flex:1;position:relative;overflow:hidden;background:#e8eaed}#palco{position:absolute;left:0;top:0;width:1440px;height:880px;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;background:#fff;transition:transform .45s ease}
+.vez{animation:vez 1.3s infinite;position:relative;z-index:3}@keyframes vez{0%,100%{box-shadow:0 0 0 4px #d946c8}50%{box-shadow:0 0 0 9px #d946c866}}#produtoDropdown.vez{position:absolute;z-index:500}
+#feito{position:absolute;inset:0;z-index:60;background:#00000080;display:none;align-items:center;justify-content:center}#feito>div{width:380px}
+@keyframes slideInRight{from{transform:translateX(40px);opacity:0}}
+@media(max-width:700px){#guia{font-size:15px;padding:6px 12px;gap:8px}#guia button{padding:0 10px}#toda{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.vez{box-shadow:0 0 0 5px #d946c8}}
+</style></head><body>
+<div id="guia"><span id="dica" aria-live="polite"></span><button type="button" id="toda" onclick="alternaTela()">Tela toda</button><button type="button" onclick="recomecar()">Recomeçar</button></div>
+<div id="vista"><div id="palco">
+        <div style="display:flex;align-items:center;height:44px;background:#fff;border-bottom:1px solid #dde1e7;flex-shrink:0;font-family:Inter,sans-serif;">
+            <div style="display:flex;align-items:center;gap:0;padding:0 16px;height:100%;border-right:1px solid #dde1e7;flex-shrink:0;">
+                <span id="tb-fiscal-label" style="font-size:.78rem;font-weight:500;color:#475569;">Cupom Fiscal</span>
+                <span style="color:#cbd5e1;margin:0 10px;">|</span>
+                <span style="font-size:.78rem;color:#475569;font-weight:400;">Doc. Fiscal <strong id="tb-doc-num" style="font-weight:700;color:#1e293b;">000001</strong></span>
+                <span style="color:#cbd5e1;margin:0 10px;">|</span>
+                <span style="font-size:.78rem;color:#475569;font-weight:400;">PDV <strong style="font-weight:700;color:#1e293b;">1</strong></span>
+                <span style="color:#cbd5e1;margin:0 10px;">|</span>
+                <span id="tb-datetime" style="font-size:.78rem;color:#475569;font-weight:400;"></span>
+                <span id="status-fiscal-header" onclick="abrirDetalhesFiscal()" class="badge d-none align-items-center" style="margin-left:8px;height:22px;padding:0 8px;font-weight:700;font-size:.6rem;cursor:pointer;background:rgba(220,38,38,.1);color:#dc2626;border:1px solid rgba(220,38,38,.2);border-radius:4px;">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i><span id="texto-status-header">ERRO FISCAL</span>
+                </span>
+            </div>
+            <div id="boxCliente" style="flex:1;display:flex;align-items:center;gap:6px;padding:0 14px;height:100%;cursor:text;position:relative;">
+                <input type="text" id="buscaCliente" placeholder="Consumidor Final"
+                       oninput="buscarClienteDinamico()" autocomplete="off"
+                       style="background:transparent;border:none;outline:none;color:#1e293b;font-size:.82rem;font-weight:500;width:100%;font-family:inherit;cursor:text;">
+                <span style="font-size:.65rem;color:#94a3b8;background:#f1f5f9;padding:2px 6px;border-radius:4px;flex-shrink:0;font-weight:600;">ALT + C</span>
+                <i class="bi bi-chevron-down" style="color:#94a3b8;font-size:.7rem;flex-shrink:0;"></i>
+                <button type="button" onclick="abrirCadastroRapido()" title="Novo Cliente"
+                        style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;font-size:.8rem;flex-shrink:0;">
+                    <i class="bi bi-person-plus"></i>
+                </button>
+                <input type="hidden" id="clienteIdSelecionado">
+                <input type="hidden" id="labelBuscaCliente">
+            </div>
+            <div style="display:flex;align-items:center;height:100%;border-left:1px solid #dde1e7;flex-shrink:0;">
+                <select id="vendedorSelect" style="height:100%;border:none;border-right:1px solid #dde1e7;background:#fff;color:#1e293b;font-size:.78rem;font-weight:500;padding:0 28px 0 12px;outline:none;cursor:pointer;appearance:auto;">
+                    <option>Ana</option>
+                </select>
+                <select id="selectTabelaPreco" onchange="selecionarTabelaPreco(this.value)"
+                        style="height:100%;border:none;border-right:1px solid #dde1e7;background:#fff;color:#1e293b;font-size:.78rem;font-weight:500;padding:0 28px 0 12px;outline:none;cursor:pointer;appearance:auto;">
+                    <option value="">5 - Venda</option>
+                </select>
+                <button onclick="mostrarOverlayCaixa()"
+                        style="height:100%;padding:0 20px;background:#fff;border:none;color:#475569;font-size:.78rem;font-weight:600;cursor:pointer;letter-spacing:.03em;border-left:none;"
+                        onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#fff'">
+                    FECHAR
+                </button>
+            </div>
+        </div>
+        <div style="display:flex;flex:1;overflow:hidden;background:#e8eaed;position:relative;gap:8px;padding:8px;">
+            <div id="c1" style="width:36%;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;">
+                <div style="padding:14px 16px;border-bottom:1px solid #edf0f4;position:relative;">
+                    <div style="display:flex;align-items:center;gap:10px;border:2px solid #c8d0dc;border-radius:10px;padding:16px 18px;background:#fff;">
+                        <input type="text" id="nomeInput" placeholder="NOME OU CÓDIGO DO PRODUTO"
+                               oninput="acOnInput()" autocomplete="off"
+                               style="border:none;outline:none;color:#2d3748;font-size:1.4rem;font-weight:600;width:100%;font-family:inherit;background:transparent;">
+                        <i class="bi bi-search" style="color:#aaa;font-size:1.4rem;flex-shrink:0;"></i>
+                    </div>
+                    <input type="number" id="idInput" style="display:none;">
+                    <div id="produtoDropdown" style="position:absolute;left:16px;right:16px;z-index:500;top:100%;"></div>
+                </div>
+                <div style="flex:1;position:relative;overflow:hidden;background:linear-gradient(145deg,#f5f3ff 0%,#ede9fe 60%,#ddd6fe 100%);">
+                    <style>
+                    @keyframes orb-float-1 { 0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-18px,-24px) scale(1.08);} }
+                    @keyframes orb-float-2 { 0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(16px,-18px) scale(0.95);} }
+                    @keyframes orb-float-3 { 0%,100%{transform:translate(0,0);}50%{transform:translate(-12px,20px);} }
+                    @keyframes orb-float-4 { 0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(20px,-14px) scale(1.1);} }
+                    @keyframes orb-float-5 { 0%,100%{transform:translate(0,0);}33%{transform:translate(10px,-16px);}66%{transform:translate(-14px,8px);} }
+                    @keyframes pulse-ring { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.18;}50%{transform:translate(-50%,-50%) scale(1.12);opacity:.08;} }
+                    @keyframes pulse-ring2 { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.12;}50%{transform:translate(-50%,-50%) scale(1.2);opacity:.04;} }
+                    @keyframes nome-glow { 0%,100%{text-shadow:0 0 30px rgba(139,92,246,0.3);}50%{text-shadow:0 0 50px rgba(139,92,246,0.55);} }
+                    @keyframes dot-pulse { 0%,100%{opacity:.3;transform:scale(1);}50%{opacity:.7;transform:scale(1.4);} }
+                    .pdv-orb { position:absolute;border-radius:50%;pointer-events:none; }
+                    </style>
+                    <div class="pdv-orb" style="width:160px;height:160px;background:radial-gradient(circle,rgba(139,92,246,.18),transparent 70%);top:-30px;left:-40px;animation:orb-float-1 7s ease-in-out infinite;"></div>
+                    <div class="pdv-orb" style="width:120px;height:120px;background:radial-gradient(circle,rgba(167,139,250,.22),transparent 70%);top:40%;right:-20px;animation:orb-float-2 9s ease-in-out infinite;"></div>
+                    <div class="pdv-orb" style="width:90px;height:90px;background:radial-gradient(circle,rgba(109,40,217,.15),transparent 70%);bottom:20%;left:10%;animation:orb-float-3 6s ease-in-out infinite;"></div>
+                    <div class="pdv-orb" style="width:70px;height:70px;background:radial-gradient(circle,rgba(196,181,253,.3),transparent 70%);top:15%;right:15%;animation:orb-float-4 8s ease-in-out infinite;"></div>
+                    <div class="pdv-orb" style="width:50px;height:50px;background:radial-gradient(circle,rgba(139,92,246,.25),transparent 70%);bottom:15%;right:25%;animation:orb-float-5 5s ease-in-out infinite;"></div>
+                    <div style="position:absolute;top:50%;left:50%;width:240px;height:240px;border:2px solid rgba(139,92,246,.18);border-radius:50%;animation:pulse-ring 4s ease-in-out infinite;"></div>
+                    <div style="position:absolute;top:50%;left:50%;width:300px;height:300px;border:1.5px solid rgba(139,92,246,.1);border-radius:50%;animation:pulse-ring2 4s ease-in-out infinite .8s;"></div>
+                    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+                        <div style="width:80px;height:80px;background:linear-gradient(135deg,#8b5cf6,#4c1d95);border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(139,92,246,0.45);">
+                            <i class="bi bi-layers-fill" style="font-size:2.6rem;color:white;"></i>
+                        </div>
+                        <div style="text-align:center;">
+                            <div
+                                 style="font-size:1.45rem;font-weight:800;color:#3b0764;letter-spacing:-.3px;animation:nome-glow 4s ease-in-out infinite;">
+                                Loja Exemplo
+                            </div>
+                            <div style="font-size:.8rem;color:#7c3aed;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-top:4px;">Sistema PDV</div>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+                            <div style="width:8px;height:8px;background:#10b981;border-radius:50%;animation:dot-pulse 2s ease-in-out infinite;"></div>
+                            <span style="font-size:.75rem;font-weight:700;color:#10b981;letter-spacing:.06em;">ONLINE</span>
+                        </div>
+                        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:280px;">
+                            <span style="background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);color:#5b21b6;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:6px;">F5 Registrar</span>
+                            <span style="background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);color:#5b21b6;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:6px;">F9 Pagamento</span>
+                            <span style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#b91c1c;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:6px;">F6 Cancelar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="c2" style="width:24%;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;">
+                <div style="padding:14px 16px;border-bottom:1px solid #edf0f4;min-height:64px;display:flex;align-items:center;">
+                    <span id="stagingNome" style="font-size:1.15rem;color:#64748b;font-style:italic;">Selecione um produto</span>
+                </div>
+                <div style="padding:14px 16px;border-bottom:1px solid #edf0f4;">
+                    <div style="font-size:.9rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;text-align:center;margin-bottom:10px;">QUANTIDADE</div>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
+                        <button onclick="stagingQtdChange(-1)" style="width:58px;height:58px;background:#2563eb;border:none;border-radius:10px;font-size:2rem;color:#fff;cursor:pointer;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;">−</button>
+                        <input type="number" id="qtdInput" value="1" min="1" oninput="calcularStagingTotal()"
+                               style="width:90px;text-align:center;border:2px solid #dde1e7;border-radius:10px;padding:10px 4px;font-size:1.6rem;font-weight:700;color:#2d3748;outline:none;font-family:inherit;">
+                        <button onclick="stagingQtdChange(1)" style="width:58px;height:58px;background:#2563eb;border:none;border-radius:10px;font-size:2rem;color:#fff;cursor:pointer;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;">+</button>
+                    </div>
+                </div>
+                <div style="padding:12px 16px;border-bottom:1px solid #edf0f4;">
+                    <div style="font-size:.9rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">VALOR UNITÁRIO</div>
+                    <div style="display:flex;align-items:center;gap:8px;border:2px solid #dde1e7;border-radius:10px;padding:12px 14px;background:#fafafa;">
+                        <span style="font-size:1rem;color:#94a3b8;font-weight:700;">R$</span>
+                        <input type="text" id="stagingPreco" value="0,00" oninput="calcularStagingTotal()"
+                               style="border:none;outline:none;font-size:1.5rem;font-weight:700;color:#2d3748;width:100%;background:transparent;font-family:'DM Mono',monospace;text-align:right;">
+                        <i class="bi bi-pencil" style="color:#94a3b8;font-size:1rem;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('stagingPreco').focus()"></i>
+                    </div>
+                </div>
+                <div style="padding:12px 16px;border-bottom:1px solid #edf0f4;">
+                    <div style="font-size:.9rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">DESCONTO (R$)</div>
+                    <div style="display:flex;align-items:center;gap:0;border:2px solid #dde1e7;border-radius:10px;overflow:hidden;background:#fafafa;">
+                        <span style="font-size:1rem;color:#94a3b8;padding:0 12px;font-weight:700;">R$</span>
+                        <input type="text" id="stagingDesc" value="0,00" oninput="calcularStagingTotal()"
+                               style="border:none;outline:none;font-size:1.4rem;font-weight:700;color:#2d3748;flex:1;background:transparent;font-family:'DM Mono',monospace;text-align:right;padding:10px 6px;">
+                        <button id="btnDescR" onclick="setDescMode('R$')" style="padding:12px 14px;border:none;border-left:1px solid #dde1e7;background:#e2e8f0;color:#64748b;font-size:1rem;font-weight:700;cursor:pointer;">$</button>
+                        <button id="btnDescP" onclick="setDescMode('%')" style="padding:12px 14px;border:none;border-left:1px solid #dde1e7;background:#f1f5f9;color:#94a3b8;font-size:1rem;font-weight:700;cursor:pointer;">%</button>
+                    </div>
+                </div>
+                <div style="padding:12px 16px;border-bottom:1px solid #edf0f4;">
+                    <div style="font-size:.9rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">TOTAL DO ITEM</div>
+                    <div style="border:2px solid #dde1e7;border-radius:10px;padding:14px 16px;background:#fafafa;display:flex;align-items:center;gap:8px;">
+                        <span style="font-size:1rem;color:#94a3b8;font-weight:700;">R$</span>
+                        <span id="stagingTotal" style="font-size:1.6rem;font-weight:800;color:#2d3748;font-family:'DM Mono',monospace;margin-left:auto;">0,00</span>
+                    </div>
+                </div>
+                <div style="padding:14px 16px;margin-top:auto;">
+                    <button id="bReg" onclick="registrarItem()"
+                            style="width:100%;padding:20px;background:#6b7a8d;border:none;border-radius:10px;color:#fff;font-size:1.3rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s;font-family:inherit;"
+                            onmouseover="this.style.background='#5a6878'" onmouseout="this.style.background='#6b7a8d'">
+                        REGISTRAR
+                    </button>
+                </div>
+                <div style="padding:8px 16px 14px;display:flex;gap:8px;">
+                    <button onclick="abrirOperacoesCaixa('suprimento')" style="flex:1;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;color:#16a34a;font-size:.9rem;font-weight:700;cursor:pointer;text-transform:uppercase;">+ SUPRIM.</button>
+                    <button onclick="abrirOperacoesCaixa('sangria')" style="flex:1;padding:12px;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;color:#e11d48;font-size:.9rem;font-weight:700;cursor:pointer;text-transform:uppercase;">− SANGRIA</button>
+                </div>
+            </div>
+            <div id="c3" style="flex:1;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;">
+                <div style="padding:10px 16px;border-bottom:1px solid #dde1e7;display:flex;align-items:center;justify-content:space-between;background:#fff;">
+                    <span id="itemCount" style="font-size:1.1rem;font-weight:700;color:#2d3748;">NENHUM ITEM</span>
+                    <button onclick="limparCarrinho()" style="background:#fff1f2;border:1px solid #fecdd3;color:#e11d48;border-radius:8px;padding:8px 16px;font-size:.9rem;font-weight:700;cursor:pointer;">
+                        <i class="bi bi-trash me-1"></i>LIMPAR
+                    </button>
+                </div>
+                <div id="cartItemsList" style="flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;">
+                    <div id="cartEmptyState" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0;gap:12px;">
+                        <div style="width:100px;height:100px;background:#e2e8f0;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-basket3" style="font-size:2.8rem;color:#94a3b8;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:none;"><table><tbody id="tabelaItens"></tbody></table></div>
+                <span style="display:none;" id="cartFooterCount">0</span>
+                <span style="display:none;" id="cartFooterDesc">R$ 0,00</span>
+                <span style="display:none;" id="cartFooterDescWrap"></span>
+                <span style="display:none;" id="cartFooterDescDiv"></span>
+            </div>
+        <div id="painelPagamento" style="display:none;position:absolute;inset:0;z-index:50;flex-direction:row;background:#fff;">
+          <div id="pA" style="width:34%;border-right:1px solid #dde1e7;display:flex;flex-direction:column;overflow:hidden;">
+            <div style="padding:14px 18px;border-bottom:1px solid #edf0f4;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:.88rem;font-weight:700;color:#2d3748;">EFETUAR PAGAMENTO</span>
+              <button onclick="fecharPainelPagamento()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1.1rem;line-height:1;">✕</button>
+            </div>
+            <div id="pgMetodosList" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
+          </div>
+          <div id="pB" style="width:28%;border-right:1px solid #dde1e7;display:flex;flex-direction:column;overflow-y:auto;">
+            <div style="padding:12px 16px;border-bottom:1px solid #edf0f4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span id="pgMetodoNome" style="font-size:.95rem;font-weight:600;color:#2d3748;">—</span>
+              <span style="font-size:.78rem;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:6px;padding:3px 10px;">1x</span>
+              <span id="pgDataHoje" style="font-size:.75rem;color:#94a3b8;"></span>
+            </div>
+            <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
+              <div>
+                <div style="font-size:.58rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;">PAGAMENTO</div>
+                <div style="display:flex;align-items:center;gap:6px;border:1px solid #dde1e7;border-radius:8px;padding:10px 12px;background:#fafafa;">
+                  <span style="font-size:.72rem;color:#94a3b8;flex-shrink:0;">R$</span>
+                  <input type="text" id="pgValorInput" value="0,00" oninput="pgCalcSaldar()" onfocus="this.select()"
+                         style="border:none;outline:none;font-size:1.1rem;font-weight:700;color:#2d3748;width:100%;background:transparent;font-family:'DM Mono',monospace;text-align:right;">
+                  <i class="bi bi-pencil" style="color:#94a3b8;font-size:.72rem;cursor:pointer;flex-shrink:0;" onclick="document.getElementById('pgValorInput').select()"></i>
+                </div>
+              </div>
+              <button id="bAdd" onclick="pgRegistrar()"
+                      style="width:100%;padding:14px;background:#6b7a8d;border:none;border-radius:8px;color:#fff;font-size:.88rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .2s;"
+                      onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#6b7a8d'">
+                + ADICIONAR
+              </button>
+              <button id="pgBtnFinalizar" onclick="pgFinalizar()"
+                      style="display:none;width:100%;padding:14px;background:#16a34a;border:none;border-radius:8px;color:#fff;font-size:.88rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;">
+                ✓ FINALIZAR VENDA
+              </button>
+              <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;background:#f8fafc;">
+                <div style="font-size:.58rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">A SALDAR</div>
+                <span id="pgSaldar" style="font-size:1rem;font-weight:700;color:#475569;font-family:'DM Mono',monospace;">R$ 0,00</span>
+              </div>
+              <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;background:#f8fafc;">
+                <div style="font-size:.58rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">TROCO</div>
+                <span id="pgTroco" style="font-size:1rem;font-weight:700;color:#16a34a;font-family:'DM Mono',monospace;">R$ 0,00</span>
+              </div>
+              <div>
+                <div style="font-size:.58rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">PAGAMENTOS EFETUADOS</div>
+                <div id="pgPagamentosEfetuados" style="display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:#64748b;"></div>
+              </div>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;background:#f5f6f8;">
+            <div style="padding:10px 16px;border-bottom:1px solid #dde1e7;display:flex;align-items:center;background:#fff;">
+              <span id="pgItemCount" style="font-size:.82rem;font-weight:700;color:#2d3748;">NENHUM ITEM</span>
+            </div>
+            <div id="pgCartList" style="flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+        </div>
+        <div style="display:flex;align-items:stretch;border-top:2px solid #dde1e7;background:#fff;flex-shrink:0;height:90px;font-family:Inter,sans-serif;">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 18px;border-right:1px solid #edf0f4;flex-shrink:0;gap:4px;">
+                <button onclick="abrirOperacoesCaixa('suprimento')" title="Operações Caixa (ALT+G)"
+                        style="width:46px;height:46px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;color:#64748b;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+                <div style="font-size:.65rem;color:#94a3b8;text-align:center;font-weight:700;">ALT+G</div>
+            </div>
+            <div style="padding:10px 24px;border-right:1px solid #edf0f4;display:flex;flex-direction:column;justify-content:center;min-width:180px;">
+                <span style="font-size:.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">SUB TOTAL</span>
+                <span id="cartFooterTotal" style="font-size:1.5rem;font-weight:700;color:#334155;font-family:'DM Mono',monospace;">R$ 0,00</span>
+            </div>
+            <div style="padding:10px 24px;border-right:1px solid #edf0f4;display:flex;flex-direction:column;justify-content:center;min-width:180px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="font-size:.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;">DESCONTO</span>
+                    <span style="font-size:.62rem;color:#b0b8c8;background:#f1f5f9;padding:2px 6px;border-radius:4px;font-weight:600;">ALT+D</span>
+                    <i class="bi bi-pencil" style="font-size:.72rem;color:#94a3b8;cursor:pointer;margin-left:auto;" onclick="document.getElementById('descontoInput').focus()"></i>
+                </div>
+                <input type="number" id="descontoInput" value="0.00" step="0.01" oninput="atualizarTabela()"
+                       style="border:none;outline:none;font-size:1.5rem;font-weight:700;color:#334155;font-family:'DM Mono',monospace;background:transparent;width:100%;padding:0;">
+            </div>
+            <div style="padding:10px 24px;border-right:1px solid #edf0f4;display:flex;flex-direction:column;justify-content:center;min-width:180px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="font-size:.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;">ACRÉSCIMO</span>
+                    <span style="font-size:.62rem;color:#b0b8c8;background:#f1f5f9;padding:2px 6px;border-radius:4px;font-weight:600;">ALT+A</span>
+                </div>
+                <span style="font-size:1.5rem;font-weight:700;color:#334155;font-family:'DM Mono',monospace;">R$ 0,00</span>
+            </div>
+            <div style="padding:10px 24px;border-right:1px solid #edf0f4;display:flex;flex-direction:column;justify-content:center;min-width:200px;background:#eff6ff;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="font-size:.72rem;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.08em;">TOTAL</span>
+                    <i class="bi bi-pencil" style="font-size:.72rem;color:#93c5fd;cursor:pointer;margin-left:auto;"></i>
+                </div>
+                <span id="totalGeral" style="font-size:1.7rem;font-weight:800;color:#2563eb;font-family:'DM Mono',monospace;line-height:1;">R$ 0,00</span>
+                <div id="totalBreakdown" style="display:none;"><span id="totalBruto"></span><span id="totalDescontoLabel"></span></div>
+            </div>
+            <div style="flex:1;"></div>
+            <button onclick="salvarPedido()" style="padding:0 28px;background:#15803d;border:none;color:#fff;font-size:1rem;font-weight:800;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:130px;">
+                <span>SALVAR</span><span style="font-size:.65rem;opacity:.8;font-weight:600;">CTRL+F12</span>
+            </button>
+            <button onclick="cancelarVenda()" style="padding:0 28px;background:#dc2626;border:none;color:#fff;font-size:1rem;font-weight:800;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:130px;">
+                <span>CANCELAR</span><span style="font-size:.65rem;opacity:.8;font-weight:600;">F6</span>
+            </button>
+            <button id="bPag" onclick="abrirModalPagamento()" style="padding:0 36px;background:#2563eb;border:none;color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:160px;">
+                <span>PAGAMENTO</span><span style="font-size:.65rem;opacity:.8;font-weight:600;">F9</span>
+            </button>
+        </div>
+<div id="feito"><div>
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;overflow:hidden;font-family:Inter,sans-serif;">
+            <div style="background:#fff;padding:28px 28px 20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:44px;height:44px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-check-circle-fill" style="font-size:1.4rem;color:#16a34a;"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:.68rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;">PDV</div>
+                            <div style="font-size:.95rem;font-weight:700;color:#1e293b;">Venda Finalizada</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="novaVenda()" style="background:none;border:none;color:#94a3b8;font-size:1.1rem;cursor:pointer;">✕</button>
+                </div>
+                <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;text-align:center;border:1px solid #e2e8f0;">
+                    <div style="font-size:.68rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Deseja imprimir o cupom?</div>
+                    <div id="svVendaNum" style="font-size:1.1rem;font-weight:800;color:#2563eb;font-family:'DM Mono',monospace;"></div>
+                </div>
+            </div>
+            <div style="background:#f8fafc;padding:16px 28px 20px;border-top:1px solid #edf0f4;display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;gap:8px;">
+                    <button type="button" onclick="fora()"
+                            style="flex:1;padding:11px;background:#fff;border:1.5px solid #dde1e7;border-radius:10px;color:#475569;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;">
+                        <i class="bi bi-printer me-1"></i> IMPRIMIR
+                    </button>
+                    <button type="button" onclick="fora()"
+                            style="flex:1;padding:11px;background:#2563eb;border:none;border-radius:10px;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;">
+                        <i class="bi bi-file-earmark-pdf me-1"></i> VER PDF
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+</div></div>
+</div></div>
+<script>
+const G=i=>document.getElementById(i),V=n=>(+n||0).toFixed(2).replace('.',','),N=s=>parseFloat(String(s||0).replace(',','.'))||0,semAc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const PROD=[{id:101,nome:'TÊNIS CASUAL BRANCO 40',preco:189.9,estoque:14},{id:102,nome:'CAMISETA BÁSICA PRETA M',preco:59.9,estoque:32},{id:103,nome:'BONÉ ABA CURVA',preco:49.9,estoque:9},{id:104,nome:'BOLSA LATERAL CARAMELO',preco:129.9,estoque:8},{id:105,nome:'MEIA ESPORTIVA KIT 3',preco:24.9,estoque:40}];
+const FORMAS=['Dinheiro','Pix','Cartão de Crédito','Cartão de Débito','Fiado'];
+let car,item,modo,pagos,forma,etapa,doc=1,venda=1248,inteira=false,tToast;
+const soma=()=>car.reduce((s,i)=>s+i.preco*i.q-i.desc,0),total=()=>Math.max(0,soma()-N(G('descontoInput').value)),pago=()=>pagos.reduce((s,p)=>s+p.v,0);
+function toast(t,c='#10b981'){G('toastFiscal')?.remove();clearTimeout(tToast);const d=document.createElement('div');d.id='toastFiscal';d.style.cssText=`position:absolute;top:20px;right:20px;z-index:9999;background:var(--surface);border:1px solid ${c};border-radius:12px;padding:14px 20px;max-width:420px;color:var(--text-1);font-weight:600;font-size:.95rem;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideInRight .3s ease`;d.textContent=t;G('palco').append(d);tToast=setTimeout(()=>d.remove(),4000)}
+const fora=()=>toast('No sistema de verdade este botão funciona. Aqui é só uma simulação.','#ffbe0b');
+const abrirOperacoesCaixa=fora,salvarPedido=fora,abrirCadastroRapido=fora,mostrarOverlayCaixa=fora,buscarClienteDinamico=()=>{},selecionarTabelaPreco=()=>{};
+// Lista de produtos
+function acOnInput(){const q=semAc(G('nomeInput').value.trim()),l=PROD.filter(p=>!q||semAc(p.nome).includes(q)||String(p.id).includes(q)),d=G('produtoDropdown');d.classList.add('aberto');
+ d.innerHTML=l.length?`<div style="padding:8px 16px 4px;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Foram encontrados ${l.length} iten${l.length===1?'':'s'}</div>`+l.map(p=>`<div role="button" tabindex="0" data-p="${p.id}" style="display:flex;align-items:center;padding:10px 16px;cursor:pointer;border-bottom:1px solid #f1f5f9;background:#fff;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:.85rem;font-weight:700;color:#1e293b">${p.nome}</div><div style="font-size:.72rem;color:#64748b;margin-top:2px;display:flex;gap:12px"><span>${p.id}</span><span>SALDO: ${p.estoque}</span><span>V. UNIT: R$ ${V(p.preco)}</span></div></div><span style="width:32px;height:32px;background:#2563eb;border-radius:6px;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">&#9658;</span></div>`).join(''):'<div style="padding:12px 16px;font-size:.78rem;color:#94a3b8;text-align:center"><i class="bi bi-search me-1"></i>Nenhum produto encontrado</div>'}
+function pega(e){const x=e.target.closest('[data-p]');if(!x||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;e.preventDefault();item=PROD.find(p=>p.id===+x.dataset.p);if(!item.estoque){item=null;return toast('Produto sem saldo na simulação.','#ffbe0b')}
+ const n=G('stagingNome');n.textContent=item.nome;n.style.cssText='font-size:1.15rem;color:#2d3748;font-weight:600';G('stagingPreco').value=V(item.preco);G('stagingDesc').value='0,00';G('qtdInput').value=1;G('nomeInput').value='';G('produtoDropdown').classList.remove('aberto');G('nomeInput').blur();calcularStagingTotal();vai('registrar')}
+G('produtoDropdown').addEventListener('click',pega);G('produtoDropdown').addEventListener('keydown',pega);G('nomeInput').addEventListener('focus',acOnInput);G('nomeInput').addEventListener('keydown',e=>{if(e.key==='Enter')G('produtoDropdown').querySelector('[data-p]')?.click()});
+function stagingQtdChange(d){G('qtdInput').value=Math.max(1,(parseInt(G('qtdInput').value)||1)+d);calcularStagingTotal()}
+function setDescMode(m){modo=m;[['btnDescR','R$'],['btnDescP','%']].forEach(([i,k])=>{G(i).style.background=m===k?'#e2e8f0':'#f1f5f9';G(i).style.color=m===k?'#64748b':'#94a3b8'});calcularStagingTotal()}
+function descItem(){const b=N(G('stagingPreco').value)*(parseInt(G('qtdInput').value)||1),d=N(G('stagingDesc').value);return Math.min(b,modo==='%'?b*d/100:d)}
+function calcularStagingTotal(){G('stagingTotal').textContent=V(N(G('stagingPreco').value)*(parseInt(G('qtdInput').value)||1)-descItem())}
+function limpaItem(){item=null;const n=G('stagingNome');n.textContent='Selecione um produto';n.style.cssText='font-size:1.15rem;color:#64748b;font-style:italic';G('stagingPreco').value=G('stagingDesc').value='0,00';G('stagingTotal').textContent='0,00';G('qtdInput').value=1}
+function registrarItem(){if(!item){toast('Selecione um produto para registrar.','#ffbe0b');return vai('produto')}const q=Math.max(1,parseInt(G('qtdInput').value)||1);if(q>item.estoque)return toast(`Só tem ${item.estoque} no estoque desta simulação.`,'#ffbe0b');
+ car.push({id:item.id,nome:item.nome,preco:N(G('stagingPreco').value),q,desc:descItem()});item.estoque-=q;limpaItem();atualizarTabela();acOnInput();vai('pagar')}
+function devolve(i){const p=PROD.find(p=>p.id===i.id);p.estoque+=i.q}
+function removerItem(k){devolve(car.splice(k,1)[0]);atualizarTabela();acOnInput();vai(car.length?'pagar':'produto')}
+function limparCarrinho(){car.forEach(devolve);car=[];atualizarTabela();acOnInput();vai('produto')}
+const cancelarVenda=()=>{limpaItem();fecharPainelPagamento();limparCarrinho()};
+const VAZIO='<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;background:#e2e8f0;border-radius:50%;display:flex;align-items:center;justify-content:center"><i class="bi bi-basket3" style="font-size:2.8rem;color:#94a3b8"></i></div></div>';
+function atualizarTabela(){G('cartItemsList').innerHTML=car.map((i,k)=>`<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;position:relative"><button aria-label="Remover" onclick="removerItem(${k})" style="position:absolute;top:10px;right:10px;width:34px;height:34px;background:#fee2e2;border:none;border-radius:8px;color:#e11d48;font-size:1.1rem;cursor:pointer"><i class="bi bi-x"></i></button><div style="font-size:1.15rem;font-weight:700;color:#1e293b;margin-bottom:8px;padding-right:40px">${i.nome}</div><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:1rem;color:#64748b"><span>COD: ${i.id}</span><span>V. UNIT: R$ ${V(i.preco)}</span><span>QTD: ${i.q}</span><span style="font-size:.85rem;font-weight:700;color:#2563eb;margin-left:auto">TOTAL: R$ ${V(i.preco*i.q-i.desc)}</span></div></div>`).join('')||VAZIO;
+ G('itemCount').textContent=car.length?car.length+(car.length===1?' ITEM':' ITENS'):'NENHUM ITEM';G('cartFooterTotal').textContent='R$ '+V(soma());G('totalGeral').textContent='R$ '+V(total())}
+// Pagamento
+function abrirModalPagamento(){if(!car.length){toast('Adicione ao menos um produto ao carrinho.','#ffbe0b');return vai('produto')}pagos=[];G('produtoDropdown').classList.remove('aberto');G('painelPagamento').style.display='flex';G('pgDataHoje').textContent=new Date().toLocaleDateString('pt-BR');G('pgValorInput').value=V(total());
+ G('pgItemCount').textContent=G('itemCount').textContent;G('pgCartList').innerHTML=car.map(i=>`<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px"><div style="font-size:.82rem;font-weight:700;color:#1e293b;margin-bottom:6px">${i.nome}</div><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem;color:#64748b"><span>COD: ${i.id}</span><span>V. UNIT: R$ ${V(i.preco)}</span><span>QTD: ${i.q}</span><span style="font-weight:700;color:#2563eb;margin-left:auto">TOTAL: R$ ${V(i.preco*i.q-i.desc)}</span></div></div>`).join('');metodo(0);pagosTela();vai('forma')}
+function metodo(k){forma=k;G('pgMetodoNome').textContent=FORMAS[k];G('pgMetodosList').innerHTML=FORMAS.map((f,i)=>`<div role="button" tabindex="0" data-f="${i}" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;cursor:pointer;border-bottom:1px solid #f1f5f9;${i===k?'background:#e8edf5;border-left:4px solid #2563eb':''}"><span style="font-size:.95rem;font-weight:${i===k?700:500};color:#2d3748">${f}</span><span style="font-size:.65rem;font-weight:700;color:#94a3b8;background:#f4f6f8;padding:3px 8px;border-radius:5px;border:1px solid #e0e4e9">F${i+1}</span></div>`).join('')}
+function escolhe(e){const x=e.target.closest('[data-f]');if(!x||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;e.preventDefault();metodo(+x.dataset.f);vai(pagos.length&&total()-pago()<.005?'finalizar':'adicionar')}
+G('pgMetodosList').addEventListener('click',escolhe);G('pgMetodosList').addEventListener('keydown',escolhe);
+function pagosTela(){G('pgPagamentosEfetuados').innerHTML=pagos.map((p,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9"><span style="font-weight:600">${p.f}</span><span style="display:flex;align-items:center;gap:8px"><span style="font-family:monospace;font-weight:700;color:#16a34a">R$ ${V(p.v)}</span><button aria-label="Remover" onclick="_pgRemover(${i})" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:.85rem;padding:0">✕</button></span></div>`).join('');pgCalcSaldar()}
+function _pgRemover(i){pagos.splice(i,1);G('pgValorInput').value=V(Math.max(0,total()-pago()));pagosTela();vai('adicionar')}
+function pgCalcSaldar(){const a=N(G('pgValorInput').value),t=total();G('pgSaldar').textContent='R$ '+V(Math.max(0,t-pago()-a));G('pgTroco').textContent='R$ '+V(Math.max(0,pago()+a-t));G('pgBtnFinalizar').style.display=pagos.length&&t-pago()<.005?'':'none'}
+function pgRegistrar(){const v=N(G('pgValorInput').value);if(v<=0)return toast('Informe o valor do pagamento.','#ffbe0b');pagos.push({f:FORMAS[forma],v});G('pgValorInput').value=V(Math.max(0,total()-pago()));pagosTela();vai(total()-pago()<.005?'finalizar':'forma')}
+const fecharPainelPagamento=()=>{G('painelPagamento').style.display='none';acOnInput();vai(car.length?'pagar':'produto')};
+function pgFinalizar(){venda++;G('svVendaNum').textContent='Cupom #'+venda;G('feito').style.display='flex';toast('NFC-e Autorizada!');vai('fim')}
+function novaVenda(){car=[];pagos=[];doc++;G('tb-doc-num').textContent=String(doc).padStart(6,'0');G('feito').style.display='none';G('painelPagamento').style.display='none';G('descontoInput').value='0.00';limpaItem();atualizarTabela();acOnInput();vai('produto')}
+function recomecar(){if(etapa!=='fim')car.forEach(devolve);inteira=false;novaVenda()}
+// Guia da simulação e enquadramento no celular
+const E={produto:['Toque em um produto da lista','produtoDropdown','c1'],registrar:['Agora toque em <b>REGISTRAR</b>','bReg','c2'],pagar:['Toque em <b>PAGAMENTO</b>','bPag','c3'],forma:['Escolha a forma de pagamento','pgMetodosList','pA'],adicionar:['Toque em <b>+ ADICIONAR</b>','bAdd','pB'],finalizar:['Pago! Toque em <b>FINALIZAR VENDA</b>','pgBtnFinalizar','pB'],fim:['Venda feita e estoque baixado','','feito']};
+function vai(e){etapa=e;document.querySelectorAll('.vez').forEach(x=>x.classList.remove('vez'));if(e==='produto')acOnInput();const[t,b]=E[e];G('dica').innerHTML=t;if(b)G(b).classList.add('vez');enquadra()}
+function pos(el){let x=0,y=0,o=el;while(o&&o!==G('palco')){x+=o.offsetLeft;y+=o.offsetTop;o=o.offsetParent}return{x,y,w:el.offsetWidth,h:el.offsetHeight}}
+function enquadra(){const W=G('vista').clientWidth,H=G('vista').clientHeight,P=G('palco');P.parentNode.scrollTop=P.parentNode.scrollLeft=0;let s=Math.min(W/1440,H/880),x=(W-1440*s)/2,y=0;
+ if(innerWidth<=700&&!inteira){const el=etapa==='fim'?G('feito').firstElementChild:G(E[etapa][2]),r=pos(el);if(etapa==='pagar'){r.h=880-r.y;const b=pos(G('bPag'));r.w=Math.max(r.w,b.x+b.w-r.x)}s=Math.min((W-12)/r.w,etapa==='registrar'||etapa==='pagar'?H/r.h:9,1);x=Math.min(0,Math.max(W-1440*s,W/2-(r.x+r.w/2)*s));y=etapa==='fim'?H/2-(r.y+r.h/2)*s:-(r.y-8)*s;if(etapa==='pagar')y=H-880*s;y=Math.min(0,Math.max(H-880*s,y))}
+ G('toda').textContent=inteira?'Aproximar':'Tela toda';P.style.transform=`translate(${x}px,${y}px) scale(${s})`}
+function alternaTela(){inteira=!inteira;enquadra()}
+G('tb-datetime').textContent=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}).replace(',','');
+addEventListener('resize',enquadra);car=[];modo='R$';novaVenda.call();doc=1;G('tb-doc-num').textContent='000001';document.fonts?.ready.then(enquadra);
+
+</script></body></html>
